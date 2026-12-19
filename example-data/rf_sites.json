@@ -1,0 +1,4 @@
+{
+  "_note": "Optional internal exact site corrections (lat/lon/altM per node id). Never served publicly.",
+  "sites": []
+}

@@ -1,0 +1,27 @@
+# Local/deployment secrets and private data
+.env
+.env.*
+!.env.example
+AGENTS.md
+dns-backup.json
+session-*.md
+volumes/
+
+# Private deployment data (use example-data/ for a fresh install)
+app/data/manual_nodes.json
+app/data/rf_sites.json
+app/data/rf_sites.json.before-*
+app/data/*.before-*
+app/data/nlcd_*.bin
+app/data/nlcd_*.json
+
+# Old local backups
+app/*.before-*
+app/static/*.before-*
+app/static/vendor/__pycache__/
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/

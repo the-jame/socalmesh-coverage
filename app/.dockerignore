@@ -1,0 +1,7 @@
+__pycache__/
+*.pyc
+*.pyo
+.git/
+*.before-*
+# Deployment data is mounted at runtime (see docker-compose.yml)
+data/

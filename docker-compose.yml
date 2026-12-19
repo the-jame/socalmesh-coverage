@@ -1,0 +1,99 @@
+services:
+  coverage:
+    build: ./app
+    image: ${COVERAGE_IMAGE:-meshmonitor-coverage:latest}
+    container_name: coverage
+    restart: unless-stopped
+    networks:
+      - app-net
+    ports:
+      - "${COVERAGE_BIND:-127.0.0.1:8080}:8080"
+    environment:
+      - APP_TITLE=${APP_TITLE:-Coverage Viewer}
+      - REGION_LABEL=${REGION_LABEL:-the configured coverage area}
+      - PUBLIC_SHARE_ORIGIN=${PUBLIC_SHARE_ORIGIN:-}
+      - REGION_MIN_LAT=${REGION_MIN_LAT:--90}
+      - REGION_MAX_LAT=${REGION_MAX_LAT:-90}
+      - REGION_MIN_LON=${REGION_MIN_LON:--180}
+      - REGION_MAX_LON=${REGION_MAX_LON:-180}
+      - COVERAGE_MIN_LAT=${COVERAGE_MIN_LAT:--90}
+      - COVERAGE_MAX_LAT=${COVERAGE_MAX_LAT:-90}
+      - COVERAGE_MIN_LON=${COVERAGE_MIN_LON:--180}
+      - COVERAGE_MAX_LON=${COVERAGE_MAX_LON:-180}
+      - MAP_CENTER_LAT=${MAP_CENTER_LAT:-0}
+      - MAP_CENTER_LNG=${MAP_CENTER_LNG:-0}
+      - MAP_ZOOM=${MAP_ZOOM:-2}
+      - MAP_MIN_ZOOM=${MAP_MIN_ZOOM:-1}
+      - MAP_BOUNDS_MIN_LAT=${MAP_BOUNDS_MIN_LAT:--85}
+      - MAP_BOUNDS_MAX_LAT=${MAP_BOUNDS_MAX_LAT:-85}
+      - MAP_BOUNDS_MIN_LON=${MAP_BOUNDS_MIN_LON:--180}
+      - MAP_BOUNDS_MAX_LON=${MAP_BOUNDS_MAX_LON:-180}
+      - MESHMONITOR_URL=${MESHMONITOR_URL:-http://127.0.0.1:3001}
+      - MM_API_TOKEN=${MM_API_TOKEN:-}
+      - MM_SOURCE_ID=${MM_SOURCE_ID:-}
+      - IGNORED_NODE_IDS=${IGNORED_NODE_IDS:-}
+      # Node feed: "auto" keeps MeshMonitor until the direct MQTT store is ready.
+      - NODE_SOURCE=${NODE_SOURCE:-auto}
+      - MQTT_ENABLED=${MQTT_ENABLED:-0}
+      - MQTT_URL=${MQTT_URL:-mqtt://mqtt.meshtastic.org:1883}
+      - MQTT_TOPIC=${MQTT_TOPIC:-}
+      - MQTT_USERNAME=${MQTT_USERNAME:-meshdev}
+      - MQTT_PASSWORD=${MQTT_PASSWORD:-large4cats}
+      - MQTT_PSK=${MQTT_PSK:-}
+      - MQTT_READY_MIN_NODES=${MQTT_READY_MIN_NODES:-40}
+      - MQTT_READY_RATIO=${MQTT_READY_RATIO:-0.8}
+      - MQTT_READY_MAX_AGE_SEC=${MQTT_READY_MAX_AGE_SEC:-900}
+      - MQTT_READY_MIN_UPTIME_SEC=${MQTT_READY_MIN_UPTIME_SEC:-3600}
+      - MQTT_SEED_FROM_MESHMONITOR=${MQTT_SEED_FROM_MESHMONITOR:-1}
+      - NODES_STATE_PATH=/app/nodes-cache/nodes.json
+      - PORT=8080
+      - CARTO_API_KEY=${CARTO_API_KEY:-}
+      - CARTO_STYLE=${CARTO_STYLE:-dark_all}
+      - NOISE_FLOOR_DBM=${NOISE_FLOOR_DBM:--120}
+      - FREQUENCY_HZ=${FREQUENCY_HZ:-908750000}
+      - COVERAGE_WORKERS=${COVERAGE_WORKERS:-3}
+      - DEM_FETCH_WORKERS=${DEM_FETCH_WORKERS:-12}
+      - DEM_TILE_CACHE_MAX=${DEM_TILE_CACHE_MAX:-1536}
+      - DEM_SOURCE=${DEM_SOURCE:-s3}
+      - URBAN_ATTENUATION_DB_PER_KM=${URBAN_ATTENUATION_DB_PER_KM:-1.0}
+      - LANDCOVER_GRID_PATH=${LANDCOVER_GRID_PATH:-/app/data/nlcd_grid.bin}
+      - LANDCOVER_META_PATH=${LANDCOVER_META_PATH:-/app/data/nlcd_grid.json}
+      - LANDCOVER_NAME=${LANDCOVER_NAME:-NLCD 2021}
+      - MANUAL_NODES_PATH=${MANUAL_NODES_PATH:-/app/data/manual_nodes.json}
+      - RF_SITES_PATH=${RF_SITES_PATH:-/app/data/rf_sites.json}
+      - SHARE_DIR=/app/shares
+      - DEM_CACHE_DIR=/app/dem-cache
+      - DEM_CACHE_MAX_GB=${DEM_CACHE_MAX_GB:-3}
+      - TZ=${TZ:-America/Los_Angeles}
+    volumes:
+      - ${DATA_HOST_DIR:-./example-data}:/app/data:ro
+      - coverage-shares:/app/shares
+      - coverage-dem-cache:/app/dem-cache
+      - coverage-nodes:/app/nodes-cache
+    security_opt:
+      - no-new-privileges:true
+    deploy:
+      resources:
+        limits:
+          cpus: '3.0'
+          memory: 2560M
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+networks:
+  app-net:
+    external: ${NETWORK_EXTERNAL:-false}
+    name: ${NETWORK_NAME:-coverage-net}
+
+volumes:
+  coverage-shares:
+    external: ${VOLUMES_EXTERNAL:-false}
+    name: ${SHARES_VOLUME:-coverage-shares}
+  coverage-dem-cache:
+    external: ${VOLUMES_EXTERNAL:-false}
+    name: ${DEM_VOLUME:-coverage-dem-cache}
+  coverage-nodes:
+    name: ${NODES_VOLUME:-coverage-nodes}

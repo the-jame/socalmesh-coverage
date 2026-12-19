@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+  <meta name="theme-color" content="#0a0f14">
+  <title>Coverage Viewer</title>
+  <link rel="stylesheet" href="/vendor/maplibre-gl.css">
+  <link rel="stylesheet" href="/style.css?v=20261218-config">
+</head>
+<body>
+  <div id="map"></div>
+
+  <div id="busy-banner" class="busy-banner" hidden role="status" aria-live="polite">
+    <div class="spinner"></div>
+    <div>
+      <b>Computing coverage &amp; links…</b>
+      <span>This may take 15–60 seconds at long range. Controls are locked until it finishes.</span>
+    </div>
+  </div>
+
+  <aside id="panel">
+    <header class="panel-head">
+      <div class="brand">
+        <div class="logo" aria-hidden="true">◈</div>
+        <div>
+          <h1 id="app-title">Coverage Viewer</h1>
+          <p id="app-subtitle">terrain line-of-sight</p>
+        </div>
+      </div>
+      <div class="panel-head-actions">
+        <div id="spinner" class="spinner" hidden aria-label="working"></div>
+        <button id="panel-toggle" class="panel-toggle" type="button" aria-expanded="true" aria-label="Collapse panel">
+          <span class="chevron" aria-hidden="true"></span>
+        </button>
+      </div>
+    </header>
+
+    <section class="block">
+      <label class="label" for="coord">Drop a coordinate</label>
+      <div class="coord-row">
+        <input id="coord" type="text" placeholder="Click the map or paste lat, lon" autocomplete="off" spellcheck="false">
+        <button id="go" class="btn" disabled>Analyze</button>
+      </div>
+      <div class="hint">click the map to pick a point, then press Analyze</div>
+      <div id="origin-info" class="origin-info"></div>
+      <button id="share" class="btn share-btn" type="button" disabled>Copy share link</button>
+      <div id="share-url-wrap" class="share-url-wrap" hidden>
+        <input id="share-url" type="text" readonly aria-label="Share link">
+      </div>
+    </section>
+
+    <section class="block">
+      <details id="radio-details" open>
+        <summary>
+          <span>Radio &amp; terrain</span>
+          <span id="radio-summary" class="mono"></span>
+        </summary>
+        <div class="controls">
+          <div class="control">
+            <div class="control-head"><label for="txPowerDbm">TX power</label><span id="txPowerDbm-val" class="mono"></span></div>
+            <input id="txPowerDbm" type="range" min="20" max="32" step="1" value="22">
+          </div>
+          <div class="control">
+            <div class="control-head"><label for="antennaGainDbi">Antenna gain</label><span id="antennaGainDbi-val" class="mono"></span></div>
+            <input id="antennaGainDbi" type="range" min="0" max="7" step="1" value="1">
+          </div>
+          <div class="control elevation">
+            <div class="control-head"><label for="antennaElevationM">Antenna elevation above ground</label><span class="mono">0–100 m</span></div>
+            <input id="antennaElevationM" type="text" inputmode="decimal" value="2" autocomplete="off" spellcheck="false" aria-describedby="antennaElevationM-error">
+            <div id="antennaElevationM-error" class="field-error" hidden></div>
+          </div>
+          <div class="control env">
+            <div class="control-head"><label for="environmentBoostDb">Area type</label></div>
+            <select id="environmentBoostDb">
+              <option value="0">Auto (NLCD land cover)</option>
+              <option value="6">Force open water / coastal (+6 dB)</option>
+              <option value="-3">Force suburban (−3 dB)</option>
+              <option value="-8">Force dense urban (−8 dB)</option>
+            </select>
+          </div>
+          <div class="hint">Gain and elevation apply to the dropped-pin antenna; other nodes use 2 dBi at 2 m. Range fixed at 200 km · RX sensitivity ≈ −130 dBm (typical consumer Meshtastic).</div>
+          <div class="toggles">
+            <label class="check"><input id="terrain3d" type="checkbox" checked> 3D terrain</label>
+            <label class="check"><input id="showCoverage" type="checkbox" checked> footprint</label>
+            <label class="check"><input id="showLinks" type="checkbox" checked> link lines</label>
+          </div>
+        </div>
+      </details>
+    </section>
+
+    <section class="block results-block">
+      <div class="results-head">
+        <h2>Likely links</h2>
+        <span id="link-count" class="pill">—</span>
+      </div>
+      <div id="status" class="status">Click the map or paste a coordinate, then press Analyze.</div>
+      <div id="link-list" class="link-list"></div>
+    </section>
+
+    <footer class="panel-foot">
+      <span><span class="dot"></span> terrain prediction, not measured coverage</span>
+      <button id="notes-toggle" class="link-btn" type="button">model notes</button>
+    </footer>
+    <div id="notes" class="notes" hidden></div>
+  </aside>
+
+  <div id="legend" class="legend">
+    <div><span class="swatch s-good"></span> likely: terrain LOS + SNR ≥ 0 dB</div>
+    <div><span class="swatch s-ok"></span> marginal: terrain LOS, −10…0 dB</div>
+    <div><span class="swatch s-weak"></span> diffraction-only / weak: no clear Fresnel or −20…−10 dB</div>
+    <div><span class="swatch s-bad"></span> blocked: deep terrain obstruction or &lt; −20 dB</div>
+    <div><span class="swatch none"></span> no coverage / &lt; −30 dB</div>
+  </div>
+
+  <div id="toast" class="toast" hidden></div>
+
+  <script src="/vendor/maplibre-gl.js"></script>
+  <script src="/app.js?v=20261218-config"></script>
+</body>
+</html>
