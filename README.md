@@ -1,4 +1,4 @@
-> **AI disclosure:** This project was developed with the assistance of AI coding tools. Review and test the code and documentation independently before relying on it in production.
+> **AI disclosure:** This project was built for [SoCalMesh.org](https://socalmesh.org) / [socalme.sh](https://socalme.sh) by GLP, with the assistance of AI coding tools. Review and test the code and documentation independently before relying on it in production.
 
 # Coverage Viewer
 
