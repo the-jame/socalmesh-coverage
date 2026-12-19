@@ -1,3 +1,5 @@
+> **AI disclosure:** This project was developed with the assistance of AI coding tools. Review and test the code and documentation independently before relying on it in production.
+
 # Coverage Viewer
 
 A terrain-aware RF coverage footprint and point-to-point link viewer built for
